@@ -1,0 +1,163 @@
+IMPLEMENTE NA LINGUAGEM C.UM PROGRAMA QUE REPRESENTE EM GRAFO
+NAO DIRECIONADO UTILIZANDO LISTA DE ADJACENCIA E REALIZE A 
+BUSCA EM LARGURA) A PARTIR DE UM VERTICE INICIAL INFORMADO PELO
+USUARIO.
+1.LER O NUMERO DE VERTICE DO GRAFO.
+2.LER O NUMERO DE ARESTAS.
+3.INSERIR AS ARESTAS DO GRAFO (PAREES DE VERTICES).
+4.ARMAZENAR O GRAFO UTILIZANDO LISTA DE ADJACENCIA COM LISTA ENCADEADAS.
+5.SOLICITAR AO USUARIO UN VERTICE INICIAL.
+6.EXECUTAR A BUSCA EM LARGURA (BFS) A PARTIR DESSE VERTICE
+7.EXIBIR A ORDEM DE VISITA DOS VERTICES.
+
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MAX 100
+
+// Estrutura do nó da lista de adjacência
+typedef struct No {
+    int vertice;
+    struct No* prox;
+} No;
+
+// Estrutura do grafo
+typedef struct {
+    No* adj[MAX];
+    int visitado[MAX];
+    int numVertices;
+} Grafo;
+
+// Estrutura da fila para BFS
+typedef struct {
+    int itens[MAX];
+    int inicio;
+    int fim;
+} Fila;
+
+// Inicializa a fila
+void inicializarFila(Fila* f) {
+    f->inicio = 0;
+    f->fim = 0;
+}
+
+// Verifica se a fila está vazia
+int filaVazia(Fila* f) {
+    return f->inicio == f->fim;
+}
+
+// Enfileira um elemento
+void enfileirar(Fila* f, int v) {
+    f->itens[f->fim++] = v;
+}
+
+// Desenfileira um elemento
+int desenfileirar(Fila* f) {
+    return f->itens[f->inicio++];
+}
+
+// Cria um novo nó
+No* criarNo(int v) {
+    No* novo = (No*)malloc(sizeof(No));
+
+    if (novo == NULL) {
+        printf("Erro de memoria\n");
+        exit(1);
+    }
+
+    novo->vertice = v;
+    novo->prox = NULL;
+
+    return novo;
+}
+
+// Inicializa o grafo
+void inicializarGrafo(Grafo* g, int vertices) {
+    g->numVertices = vertices;
+
+    for (int i = 0; i < vertices; i++) {
+        g->adj[i] = NULL;
+        g->visitado[i] = 0;
+    }
+}
+
+// Adiciona aresta (grafo não direcionado)
+void adicionarAresta(Grafo* g, int origem, int destino) {
+    No* novo = criarNo(destino);
+    novo->prox = g->adj[origem];
+    g->adj[origem] = novo;
+
+    novo = criarNo(origem);
+    novo->prox = g->adj[destino];
+    g->adj[destino] = novo;
+}
+
+// Busca em largura (BFS)
+void bfs(Grafo* g, int inicio) {
+    Fila f;
+    inicializarFila(&f);
+
+    g->visitado[inicio] = 1;
+    enfileirar(&f, inicio);
+
+    while (!filaVazia(&f)) {
+        int v = desenfileirar(&f);
+        printf("%d ", v);
+
+        No* temp = g->adj[v];
+
+        while (temp != NULL) {
+            int adj = temp->vertice;
+
+            if (!g->visitado[adj]) {
+                g->visitado[adj] = 1;
+                enfileirar(&f, adj);
+            }
+
+            temp = temp->prox;
+        }
+    }
+}
+
+int main() {
+    Grafo g;
+    int vertices, arestas;
+    int origem, destino, inicio;
+
+    printf("Numero de vertices: ");
+    scanf("%d", &vertices);
+
+    inicializarGrafo(&g, vertices);
+
+    printf("Numero de arestas: ");
+    scanf("%d", &arestas);
+
+    for (int i = 0; i < arestas; i++) {
+        printf("Aresta %d (origem destino): ", i + 1);
+        scanf("%d %d", &origem, &destino);
+
+        if (origem >= vertices || destino >= vertices ||
+            origem < 0 || destino < 0) {
+            printf("Vertices invalidos!\n");
+            i--;
+            continue;
+        }
+
+        adicionarAresta(&g, origem, destino);
+    }
+
+    printf("Vertice inicial para BFS: ");
+    scanf("%d", &inicio);
+
+    if (inicio >= vertices || inicio < 0) {
+        printf("Vertice inicial invalido!\n");
+        return 1;
+    }
+
+    printf("Resultado da BFS:\n");
+    bfs(&g, inicio);
+    printf("\n");
+
+    return 0;
+}

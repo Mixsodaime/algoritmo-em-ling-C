@@ -1,0 +1,133 @@
+Implemente, na linguagem C um programa que represente um grafo nao 
+direcionado utilizando listas de adjacencia e realize uma busca
+em profundidade
+O programa deve permitir a interaçao com o usuario, seguindo os passos abaixo:
+
+1. Solicitar a quantidade de vertices de grafo.
+2. Solicitar aquantidade de arestas.
+3. Permitir que o usuario informe as arestas do grafo.
+4. Solicitar ao usuario um vertice inicial para aexecuçao
+   de busca em profundidade.
+5. Executar a DFS a partir do vertice informado.
+6. Exibir na tela a ordem de visitaçao dos vertices.
+
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#define MAX 100
+
+// Estrutura do nó da lista de adjacência
+typedef struct No {
+    int vertice;
+    struct No* prox;
+} No;
+
+// Estrutura do grafo
+typedef struct {
+    No* adj[MAX];
+    int numVertices;
+    int visitado[MAX];
+} Grafo;
+
+// Cria um novo nó
+No* criarNo(int v) {
+    No* novo = (No*) malloc(sizeof(No));
+
+    if (novo == NULL) {
+        printf("Erro de memoria\n");
+        exit(1);
+    }
+
+    novo->vertice = v;
+    novo->prox = NULL;
+
+    return novo;
+}
+
+// Inicializa o grafo
+void inicializarGrafo(Grafo* g, int vertices) {
+    g->numVertices = vertices;
+
+    for (int i = 0; i < vertices; i++) {
+        g->adj[i] = NULL;
+        g->visitado[i] = 0;
+    }
+}
+
+// Adiciona aresta (grafo não direcionado)
+void adicionarAresta(Grafo* g, int origem, int destino) {
+    No* novo = criarNo(destino);
+    novo->prox = g->adj[origem];
+    g->adj[origem] = novo;
+
+    novo = criarNo(origem);
+    novo->prox = g->adj[destino];
+    g->adj[destino] = novo;
+}
+
+// Busca em profundidade (DFS)
+void dfs(Grafo* g, int v) {
+    printf("%d ", v);
+    g->visitado[v] = 1;
+
+    No* temp = g->adj[v];
+
+    while (temp != NULL) {
+        int adj = temp->vertice;
+
+        if (!g->visitado[adj]) {
+            dfs(g, adj);
+        }
+
+        temp = temp->prox;
+    }
+}
+
+int main() {
+    Grafo g;
+    int vertices, arestas;
+    int origem, destino, inicio;
+
+    printf("Numero de vertices: ");
+    scanf("%d", &vertices);
+
+    if (vertices <= 0 || vertices > MAX) {
+        printf("Numero de vertices invalido!\n");
+        return 1;
+    }
+
+    inicializarGrafo(&g, vertices);
+
+    printf("Numero de arestas: ");
+    scanf("%d", &arestas);
+
+    for (int i = 0; i < arestas; i++) {
+        printf("Aresta %d (origem destino): ", i + 1);
+        scanf("%d %d", &origem, &destino);
+
+        if (origem < 0 || origem >= vertices ||
+            destino < 0 || destino >= vertices) {
+            printf("Vertices invalidos!\n");
+            i--;
+            continue;
+        }
+
+        adicionarAresta(&g, origem, destino);
+    }
+
+    printf("Vertice inicial para DFS: ");
+    scanf("%d", &inicio);
+
+    if (inicio < 0 || inicio >= vertices) {
+        printf("Vertice inicial invalido!\n");
+        return 1;
+    }
+
+    printf("Resultado da DFS:\n");
+    dfs(&g, inicio);
+    printf("\n");
+
+    return 0;
+}
+
